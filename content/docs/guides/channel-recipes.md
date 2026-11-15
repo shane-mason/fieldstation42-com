@@ -104,7 +104,7 @@ Set `shuffle_loop` to `true` when you want variety on each pass. Every file stil
 There's an example config you can copy as a starting point:
 
 ```bash
-cp confs/examples/loop.json confs/
+cp docs/examples/loop_channel.json confs/
 ```
 
 ---
@@ -133,7 +133,7 @@ A scrolling TV grid, images, rotating messages, and optional background music. C
 `sound_to_play` accepts a single MP3 file, a directory of MP3s (shuffles and loops), or a list of files. Copy the example config to get started:
 
 ```bash
-cp confs/examples/guide.json confs/
+cp docs/examples/guide.json confs/
 ```
 
 ### Custom Guide Channel: 80s Theme

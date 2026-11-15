@@ -248,7 +248,7 @@ Here's a full working config you can copy and customize. Save it as something li
 }
 ```
 
-FieldStation42 also ships with several example configs in `confs/examples/` that you can copy to `confs/` and customize:
+FieldStation42 also ships with several example configs in `docs/examples/` that you can copy to `confs/` and customize:
 
 - **`indie42.json`**: Basic traditional network
 - **`movie_channel.json`**: Movie-focused channel

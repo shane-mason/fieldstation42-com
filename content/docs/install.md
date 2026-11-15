@@ -107,6 +107,22 @@ mkdir -p ~/.config/mpv
 echo -e "vo=gpu\ngpu-api=opengl" > ~/.config/mpv/mpv.conf
 ```
 
+## Using a Different Python (Optional)
+
+By default, the installer builds FieldStation42's environment with your system's `python3`. To use a different Python, set `FS42_PYTHON` when you run the installer:
+
+```bash
+FS42_PYTHON=python3.13 bash install.sh
+```
+
+Any command that runs Python works, including tools like [uv](https://docs.astral.sh/uv/):
+
+```bash
+FS42_PYTHON="uv run --python 3.15" bash install.sh
+```
+
+FieldStation42 supports Python 3.10 and newer. After installing, `source env/bin/activate` works the same as always. To switch Python versions later, delete the `env` folder and run the installer again.
+
 ## Next Step
 
 You're all set up. Head over to [Step 2: Add Station Content](/docs/add-content/) to start loading your videos.

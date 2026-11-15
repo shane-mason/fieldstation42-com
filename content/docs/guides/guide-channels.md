@@ -15,7 +15,7 @@ For quick copy-paste configs for both types, see [Recipe 5 in the Channel Recipe
 The classic guide is the simplest option. Set `network_type` to `"guide"` and point it at your FieldStation42 server. The example config is the best starting point:
 
 ```bash
-cp confs/examples/guide.json confs/
+cp docs/examples/guide.json confs/
 ```
 
 ### Basic Configuration
