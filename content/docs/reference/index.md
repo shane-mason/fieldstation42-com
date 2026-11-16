@@ -31,7 +31,7 @@ Everything you need to know about how FieldStation42 works under the hood. Confi
     <div class="doc-index-desc">Control your station from any browser on your network. Change channels, adjust volume, and check what's playing from the couch.</div>
   </a>
 
-  <a href="/docs/reference/web-console/" class="doc-index-item">
+  <a href="/docs/reference/server-api/" class="doc-index-item">
     <div class="doc-index-title">Server API</div>
     <div class="doc-index-desc">The full REST API for FieldStation42. Build your own tools, automate administration, and control the player programmatically.</div>
   </a>

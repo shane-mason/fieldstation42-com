@@ -73,6 +73,6 @@ While the prompt is up, the remote's display shows `ENTER PIN`, then one dot per
 
 If you would rather leave the station alone than unlock it, the channel up/down buttons and `Guide` still work while the prompt is on screen.
 
-PIN entry also works from an IR remote or keyboard (see [Connecting Remote Controls](/docs/guides/remote-control/)) and from the `/player/parental/digit/{digit}` endpoint of the [server API](/docs/reference/web-console/).
+PIN entry also works from an IR remote or keyboard (see [Connecting Remote Controls](/docs/guides/remote-control/)) and from the `/player/parental/digit/{digit}` endpoint of the [server API](/docs/reference/server-api/).
 
 ---

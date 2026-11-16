@@ -193,7 +193,7 @@ Parsed NFO and audio tag metadata is stored as a JSON object with a `type` discr
 
 `genre` is a list for movies and other Kodi types, since they can carry several, but stays a single string for music. Empty lists are left out like any other empty field. `content_rating` is stored exactly as written in the NFO, for example `US:PG / US:Rated PG`. The player cleans it up to `PG` when it publishes the current program's status for the OSD.
 
-This is also what comes back from the server API. Schedule blocks built around a single feature carry the object as a `meta` field. Blocks holding multiple pieces of content, such as clip shows and loops, and off-air blocks have no single feature to describe, so they carry no `meta` and consumers fall back to the block title. The [Server API reference](/docs/reference/web-console/) has the endpoints.
+This is also what comes back from the server API. Schedule blocks built around a single feature carry the object as a `meta` field. Blocks holding multiple pieces of content, such as clip shows and loops, and off-air blocks have no single feature to describe, so they carry no `meta` and consumers fall back to the block title. The [Server API reference](/docs/reference/server-api/) has the endpoints.
 
 > **Note:** Catalogs built before metadata was normalized stored the year under `date` and carried no `type` at all. Those rows still work, since `date` is mapped to `year` on read and the type is assumed to be `music`. Everything newly written uses `year`.
 
@@ -201,7 +201,7 @@ This is also what comes back from the server API. Schedule blocks built around a
 
 - [Now-Playing Video Overlays](/docs/reference/video-overlays/) - the on-screen display for music video and plain text NFOs
 - [Pay-Per-View](/docs/reference/ppv/) - the video-on-demand listing, which reads NFO files straight from disk
-- [Server API](/docs/reference/web-console/) - schedule endpoints that return cached metadata
+- [Server API](/docs/reference/server-api/) - schedule endpoints that return cached metadata
 - `fs42/nfo_agent.py` - NFO parsing and field mapping
 - `fs42/metadata_io.py` - runtime accessor that reads cached metadata from the database
 - `fs42/media_processor.py` - build-time extraction, embedded tags for audio and NFO for video

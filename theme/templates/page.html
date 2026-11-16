@@ -2,6 +2,10 @@
 
 {% block title %}{{ page.title }} — FieldStation42{% endblock %}
 {% block description %}{{ page.summary if page.summary else page.title }}{% endblock %}
+{% block extra_head %}{% if page.redirect %}
+<meta http-equiv="refresh" content="0; url={{ page.redirect }}">
+<link rel="canonical" href="{{ page.redirect }}">
+{% endif %}{% endblock %}
 
 {% block content %}
 
@@ -57,7 +61,7 @@
                 <li><a href="/docs/reference/nfo-metadata/">NFO Metadata</a></li>
                 <li><a href="/docs/reference/video-overlays/">Video Overlays</a></li>
                 <li><a href="/docs/reference/troubleshooting/">Troubleshooting</a></li>
-                <li><a href="/docs/reference/web-console/">Server API</a></li>
+                <li><a href="/docs/reference/server-api/">Server API</a></li>
                 <li><a href="/docs/reference/api-security/">API Security</a></li>
             </ul>
         </div>
