@@ -364,6 +364,24 @@ GET /build/schedule/add_time/status/{task_id}
 | `POST` | `/manage/start` | From standby, start every enabled `fs42*` service as a boot would. `409` when already running |
 | `POST` | `/manage/update/check` | `git fetch`; returns `behind`, `ahead` and the incoming commits |
 | `POST` | `/manage/update` | `git pull --ff-only`; `409` with git's output and a `reason` (`local edits`, `diverged`, `no upstream`, `detached`, `network`, `unknown`) if it can't fast-forward |
+| `GET` | `/manage/config` | The contents of `main_config.json` as `config`, its JSON schema as `schema`, and `unknown`, a list of `{key, suggestion}` for settings FieldStation42 doesn't recognize. `409` if the file isn't valid JSON |
+| `PUT` | `/manage/config` | Replace `main_config.json` with the body's `config` object, then restart. See below |
+
+#### Save the Main Configuration
+
+```bash
+curl -X PUT -H "X-API-Key: yourkey" -H "Content-Type: application/json" \
+  -d '{"config": {"api_key": "yourkey", "start_channel": 3}}' \
+  http://localhost:4242/manage/config
+```
+
+The body replaces the whole file, so send every setting you want to keep. A safe pattern is to `GET` the config, change it, and `PUT` it back. Settings FieldStation42 doesn't recognize are kept as sent.
+
+- The config is checked against the schema and the same rules the player applies, such as valid regexes and holiday names. On failure it returns `400` with a message naming the setting, for example `day_parts.prime.end_hour: 24 is greater than the maximum of 23`, and the file is left alone.
+- `api_key` must be present and not blank (`400` otherwise). To turn API security off, edit the file by hand.
+- The previous file is kept as `confs/main_config.json.bak`.
+- Under systemd it restarts the running `fs42*` services and returns `{"status": "restarting", "units": [...]}`. If the key changed, the response also sets a session cookie for the new key, so a browser stays signed in.
+- Not under systemd, it saves and returns `{"status": "saved", "restart": false, "reason": "..."}`. Restart FieldStation42 yourself to apply the changes.
 
 ---
 

@@ -1,12 +1,20 @@
 Title: Main Configuration Reference
 Slug: docs/reference/main-config
-Summary: Reference for confs/main_config.json - global settings including server options, normalize_titles, day_parts, and custom title patterns.
+Summary: Reference for confs/main_config.json - global settings including server options, normalize_titles, day_parts, and custom title patterns, and how to edit them from the web console.
 
 This document describes the main configuration file (`confs/main_config.json`) which contains global settings that apply across all stations.
 
 ## Overview
 
 The `confs/main_config.json` file is optional. If it doesn't exist, FieldStation42 uses built-in defaults. Any settings you specify will override the defaults.
+
+### Editing in the Web Console
+
+You don't have to edit the file by hand. In the web console, open **Manage** and choose **Edit Configuration** under **System Configuration**. The page has a form for every option on this page, with a help tip next to each one. Leave a field empty to use the built-in default.
+
+When you save, the page checks your changes first. If something is wrong, such as an hour of 24 or a three-digit PIN, it says what and where, and nothing is saved. A good save keeps the previous file as `confs/main_config.json.bak` and restarts FieldStation42 so the changes take effect.
+
+The page needs an `api_key` to be set, because the file holds your keys and PIN. See [API Security](/docs/reference/api-security/). To turn API security off, remove `api_key` from the file by hand.
 
 ### Example Configuration
 
@@ -41,10 +49,14 @@ The `confs/main_config.json` file is optional. If it doesn't exist, FieldStation
 | `start_mpv` | boolean | `true` | Whether to start mpv player automatically |
 | `show_cable_box_time` | boolean | `true` | Show the current time in the cable box OSD display |
 | `db_path` | string | `"runtime/fs42_fluid.db"` | Path to the SQLite database |
-| `normalize_titles` | boolean | `false` | Enable automatic title normalization from filenames |
+| `standby_image` | string | `"runtime/standby.png"` | Image shown while the player starts up, and on any station that doesn't set its own `standby_image` |
+| `normalize_titles` | boolean | `true` | Enable automatic title normalization from filenames |
 | `title_patterns` | array | `[]` | Custom regex patterns for title parsing (see below) |
 | `video_seek_timeout` | integer | `10` | How long in seconds to wait when seeking in streams and videos before giving up |
 | `schedule_agent` | object | none | Background agent for proactive schedule generation (see below) |
+| `custom_holidays` | object | `{}` | Named recurring dates to use as scheduling hints (see [Custom Holidays](/docs/guides/scheduling-hints/#custom-holidays)) |
+| `tmdb_api_key` | string | none | API key for The Movie Database, used to look up metadata (see [TMDB Setup](/docs/reference/ppv/#tmdb-setup-optional)) |
+| `overlay_conf` | object | none | Look of the now-playing overlay (see [Video Overlays](/docs/reference/video-overlays/#configuration)) |
 | `follow_static_symlinks` | boolean | `false` | Serve files through symlinks that point outside the static directories (see below) |
 | `parental_controls_pin` | string | none | Four-digit PIN required before a locked station will play (see below) |
 | `parental_controls_theme` | string | `"minimal"` | Visual style for the PIN prompt: `"classic"`, `"modern"`, or `"minimal"` |
@@ -87,6 +99,20 @@ Add a `schedule_agent` block to `main_config.json`:
 If `schedule_agent` is not present in your config, the agent does not activate and behavior is identical to before: `schedule_panic` handles everything on-demand.
 
 ## Validation and Error Handling
+
+### Misspelled Settings
+
+FieldStation42 only reads the settings listed on this page. Anything else in the file is ignored, so a typo like `"start_chanel"` does nothing at all. To help catch these, FieldStation42 logs a warning at startup for each setting it doesn't recognize, with a suggestion when one is close:
+
+```
+main_config.json: unknown setting 'start_chanel' (did you mean 'start_channel'?)
+```
+
+This check only covers top-level settings. A setting nested inside the wrong object, such as a PIN placed under `custom_holidays`, is still ignored without a warning.
+
+The System Configuration page in the web console lists the same settings at the top, under **Unrecognized settings**. Each one has buttons to rename it to the suggested setting or remove it. Settings you leave alone are kept when you save.
+
+### Title Patterns
 
 When FieldStation42 loads `main_config.json`:
 

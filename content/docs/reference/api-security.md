@@ -22,6 +22,8 @@ The key lives in `confs/main_config.json`:
 - **Off:** there's no `api_key`, or it's empty (`"api_key": ""`). Everything stays open, and the server logs a warning at startup.
 - **Restart FieldStation42 after changing the key.** `main_config.json` is only read at startup.
 
+Once security is on, you can change the key from the web console. Open **Manage** and choose **Edit Configuration**, then use **Generate** in the **Security** section. Saving restarts FieldStation42 for you and keeps your browser signed in. Other browsers have to sign in again with the new key, and your scripts need it too. The page can't remove the key. To turn security off, edit the file.
+
 Any string works, but a short key is easy to guess, and the server warns about keys under 12 characters. To generate a good one:
 
 ```bash
@@ -110,12 +112,14 @@ One caveat: a web channel whose `web_url` points at the box's own network addres
 
 ## Managing the Server
 
-The **Manage** page in the web console (formerly About) can restart FieldStation42, stop it, and update it from git. These controls only work when `api_key` is set. Without a key, the `/manage` actions are refused with a `403`, whether you use the page or call the API.
+The **Manage** page in the web console (formerly About) can restart FieldStation42, stop it, update it from git, and edit `main_config.json`. These controls only work when `api_key` is set. Without a key, the `/manage` actions are refused with a `403`, whether you use the page or call the API.
 
 - **Restart** restarts every running `fs42*` systemd user service. It needs FieldStation42 to be [running as a service](/docs/guides/autostart/). When it's started from a terminal, Restart is disabled.
 - **Stop** stops every FieldStation42 service except the remote controller, and the web console stays up in *standby* so you can press **Start** later. Because the remote controller keeps running, its power button can also turn FieldStation42 back on. **Start** brings up the same services a boot would (every enabled `fs42*` service). Standby needs the `fs42-standby` service, which is installed by `install/install_services.sh`. On installs set up before it existed, rerun that script. Until then, Stop also shuts down the web console. FieldStation42 then has to be started again with the remote's power button or on the box. If FieldStation42 isn't running as a service, Stop exits the player.
 - **Check for Updates** fetches from git and lists the new commits on your branch.
 - **Update Now** runs `git pull --ff-only`. It never merges, stashes, or resets. If git can't fast-forward, for example because you have local edits to files the update changes, or your branch has its own commits, nothing is changed. The page shows what git said. Nothing restarts automatically after an update, so restart when you're ready. If `requirements.in` changed, run `bash install.sh` first.
+
+- **Edit Configuration** opens the System Configuration page, a form for `main_config.json`. Saving checks the changes, keeps the old file as `main_config.json.bak`, and restarts. See [Main Configuration](/docs/reference/main-config/#editing-in-the-web-console).
 
 Update is not available in Docker. To update a container, rebuild the image.
 
