@@ -267,6 +267,8 @@ Everything else works like a regular channel: commercials and bumps, tags for sc
 
 The overlay pulls track info from ID3 tags and displays it over a semi-transparent gradient. For files without metadata, the filename is used as the title. The overlay scales automatically for different screen resolutions.
 
+To run as a radio with no screen at all, turn on [headless mode](/docs/reference/main-config/#headless-mode) in `main_config.json`. The overlay and album art are skipped, and only the audio plays.
+
 ---
 
 ## Recipe 9: WeatherStar Channel

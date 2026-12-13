@@ -1,6 +1,6 @@
 Title: Main Configuration Reference
 Slug: docs/reference/main-config
-Summary: Reference for confs/main_config.json - global settings including server options, normalize_titles, day_parts, and custom title patterns, and how to edit them from the web console.
+Summary: Reference for confs/main_config.json - global settings including server options, normalize_titles, day_parts, custom title patterns, uppercase title words, and headless mode, and how to edit them from the web console.
 
 This document describes the main configuration file (`confs/main_config.json`) which contains global settings that apply across all stations.
 
@@ -47,11 +47,13 @@ The page needs an `api_key` to be set, because the file holds your keys and PIN.
 | `start_channel` | integer | none | Channel number to tune to on startup (must match a station's `channel_number`). When set, overrides `recall_last_channel`. |
 | `recall_last_channel` | boolean | `true` | Whether to start on the last channel that was playing. If `false`, the system starts on the lowest numbered channel instead. Ignored when `start_channel` is set. |
 | `start_mpv` | boolean | `true` | Whether to start mpv player automatically |
+| `headless` | boolean | `false` | Run without a display, for audio-only setups like a radio simulator (see below) |
 | `show_cable_box_time` | boolean | `true` | Show the current time in the cable box OSD display |
 | `db_path` | string | `"runtime/fs42_fluid.db"` | Path to the SQLite database |
 | `standby_image` | string | `"runtime/standby.png"` | Image shown while the player starts up, and on any station that doesn't set its own `standby_image` |
 | `normalize_titles` | boolean | `true` | Enable automatic title normalization from filenames |
 | `title_patterns` | array | `[]` | Custom regex patterns for title parsing (see below) |
+| `title_uppercase_words` | array | `[]` | Extra words to show in all capitals in cleaned-up titles (see below) |
 | `video_seek_timeout` | integer | `10` | How long in seconds to wait when seeking in streams and videos before giving up |
 | `schedule_agent` | object | none | Background agent for proactive schedule generation (see below) |
 | `custom_holidays` | object | `{}` | Named recurring dates to use as scheduling hints (see [Custom Holidays](/docs/guides/scheduling-hints/#custom-holidays)) |
@@ -299,6 +301,27 @@ Before adding patterns to your config:
 5. **Document**: Always include a description for future reference
 6. **Test filenames**: Verify your patterns work with actual filenames from your library
 
+## Uppercase Words in Titles
+
+When `normalize_titles` cleans up a title, each word is capitalized: `the x files` becomes "The X Files". Acronyms and Roman numerals such as `FBI`, `NYPD`, `MTV` and `III` are on a built-in list and are written in all capitals instead.
+
+To add your own words to that list, use `title_uppercase_words`:
+
+```json
+{
+  "title_uppercase_words": ["SNL", "TGIF"]
+}
+```
+
+With that setting, `snl best of - s01e01.mp4` is shown as "SNL Best Of" instead of "Snl Best Of".
+
+- Matching ignores case, so `"snl"` and `"SNL"` do the same thing
+- Your words are added to the built-in list; they don't replace it
+- Each entry must be a single word without spaces, dots, dashes or underscores. Those characters are turned into spaces before words are matched, so an entry like `"S.N.L"` could never match
+- Only applies when `normalize_titles` is on. Guide titles that come from [NFO metadata](/docs/reference/nfo-metadata/) are used as written
+
+In the web console, this is the **Uppercase words** field under **Titles & Metadata**. Separate words with spaces.
+
 ## Following Static Symlinks
 
 By default, the web server refuses to serve a file if the path resolves outside of its static directories. This is a safety measure: it keeps a stray symlink from exposing the rest of your filesystem over the network.
@@ -383,3 +406,32 @@ Every way this can be misconfigured fails the same way - the locked station simp
 ### What This Actually Protects
 
 Treat this as an entertainment feature, not a security control. The PIN is stored in plain text in `main_config.json`, and it only gates playback on the TV - it does not restrict the web console, the API, or the guide, all of which can still see and tune the locked station. It is there to keep a channel off the dial for casual viewing, in the spirit of the hardware it imitates.
+
+## Headless Mode
+
+Set `headless` to run FieldStation42 with no display attached - for example, as a radio simulator that only plays audio.
+
+```json
+{
+  "headless": true
+}
+```
+
+In headless mode:
+
+- mpv plays with no video output (`vo=null`) and doesn't show album art (`audio-display=no`), and no window is opened
+- On-screen overlays are skipped: the Now Playing overlay, NFO overlays, the parental controls PIN prompt, and tickers. A locked station still needs its PIN, which you can enter from the remote or the API as described in [Entering the PIN](#entering-the-pin)
+
+The setting is read when the player starts, so restart FieldStation42 after changing it. If `start_mpv` is `false`, FieldStation42 doesn't launch mpv and can't pass these options - start your own mpv with `--vo=null --audio-display=no`.
+
+### What Doesn't Work in Headless Mode
+
+These need a screen and aren't supported in headless mode:
+
+- Guide channels, both the classic guide and the custom web guide
+- Web channels, including PPV and WeatherStar
+- Autobumps
+- Video channels
+- The OSD - don't run the `fs42-osd` service
+
+Use audio channels instead, set up as in the [Radio Music Channel recipe](/docs/guides/channel-recipes/#recipe-8-radio-music-channel-audio-with-now-playing-overlay).

@@ -641,7 +641,8 @@ Trigger probabilistic multi-episode marathons:
 
 Marathon object contains:
 - `chance`: Probability (0.0 to 1.0) of marathon occurring
-- `count`: Number of episodes to play consecutively
+- `count`: Number of plays. The slot continues for that many items back to back, so 30-minute shows with `count: 5` run 2.5 hours and 2-hour movies run 10 hours
+- `type` (optional): `standard` (default) picks a new title for each play; `repeat` picks one title and plays it `count` times. See [Repeat Marathons](/docs/guides/advanced-scheduling/#repeat-marathons)
 - `hint` (optional): Restricts the marathon to a specific time period -- accepts a month name, quarter (`Q1`-`Q4`), date range, or day of week. See [Scheduling Hints](/docs/guides/scheduling-hints/) for the full format.
 
 Example:
@@ -666,6 +667,19 @@ To restrict a marathon to a specific season or day:
     "chance": 1,
     "count": 6,
     "hint": "October 15 - October 31"
+  }
+}
+```
+
+To play one random movie all day:
+
+```json
+{
+  "tags": "movies",
+  "marathon": {
+    "chance": 1.0,
+    "count": 12,
+    "type": "repeat"
   }
 }
 ```

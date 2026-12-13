@@ -4,6 +4,25 @@ Summary: Create customizable station identification bumps with multiple visual s
 
 Create customizable station identification bumps with multiple visual styles, background music, and programming information.
 
+## Example
+
+Add an `autobump` block to a station's configuration, and FieldStation42 generates station ID bumps for that station's breaks:
+
+```json
+"autobump": {
+  "title": "NBC TV",
+  "subtitle": "Classic Television",
+  "variation": "retro",
+  "detail1": "Line 1 of details",
+  "detail2": "Line 2 of details",
+  "detail3": "Line 3 of details",
+  "bg_music": "logo1.mp3",
+  "strategy": "both"
+}
+```
+
+With `"strategy": "both"`, each break opens with a station ID bump and closes with a "Coming up" bump showing what's next. Use `"start"` or `"end"` to autobump only one side of the break and use regular bumps on the other. Every field is described under [Parameters](#parameters).
+
 ## Quick Start
 
 ```
@@ -124,6 +143,72 @@ Video backgrounds also work during fill-break autobumps. Text timing controls (s
 
 1. Copy WebM files to `fs42/fs42_server/static/bump/video/`
 2. Use the filename in the `bg_video` parameter
+
+## Date and Daypart Selection
+
+In an `autobump` or `off_air_autobump` config, `bg_music`, `bg_video` and `css` can name a folder instead of a file. FieldStation42 then picks a file from that folder based on the date and time each bump is scheduled for, so a station can play holiday music in December or switch styles for prime time.
+
+```json
+"autobump": {
+  "title": "NBC TV",
+  "variation": "retro",
+  "bg_music": "holiday",
+  "css": "holiday",
+  "strategy": "both"
+}
+```
+
+This works in station configs only, not in `bump.html` URL parameters.
+
+### Where Folders Live
+
+| Setting | Looked for in |
+|---------|---------------|
+| `bg_music` | `fs42/fs42_server/static/bump/music/<name>/`, then `fs42/fs42_server/static/bump/<name>/` |
+| `bg_video` | `fs42/fs42_server/static/bump/video/<name>/`, then `fs42/fs42_server/static/bump/<name>/` |
+| `css` | `fs42/fs42_server/static/bump/<name>/` |
+
+A folder directly in `static/bump/` can be shared by all three settings. Files are picked by extension: `.mp3`, `.ogg`, `.wav`, `.m4a`, `.flac` and `.aac` for music, `.webm` for video, and `.css` for CSS.
+
+Folders must be inside `static/bump/`. To use media stored somewhere else, symlink it into `static/bump/` and turn on [follow_static_symlinks](/docs/reference/main-config/#following-static-symlinks).
+
+### Naming Files and Subfolders
+
+Inside the folder, a file (by its name without the extension) or a subfolder can be named for:
+
+| Kind | Examples |
+|------|----------|
+| Exact date | `December 25`, `July 4` |
+| Date range | `November 27 - December 3`, `December 26 - January 2` (ranges can cross the new year) |
+| Month | `December` (full month names only) |
+| Daypart | A name from [day_parts](/docs/reference/main-config/#day-parts) (`morning`, `daytime`, `prime`, `late`, `overnight` by default), or an hour range such as `18-23` or `23-2` |
+
+### How a File Is Picked
+
+1. **Date matches.** An exact date beats a date range, and a date range beats a month. A range longer than the current month ranks below the month. The best match wins:
+    - A matching file is used as-is.
+    - In a matching subfolder, a daypart file or folder for the current time is used first, otherwise a random file whose name isn't a date or daypart.
+2. **Daypart matches.** If no date match supplies a file, a daypart file or subfolder at the top of the folder that matches the current time.
+3. **Anything else.** For music and video, a random top-level file whose name isn't a date, month or daypart. For CSS, no stylesheet is added and the bump uses its `variation` styling.
+
+### Example Folder
+
+```
+fs42/fs42_server/static/bump/holiday/
+├── December 25.mp3                # Christmas Day only
+├── December 25.css
+├── November 27 - December 3.css
+├── December/                      # the rest of December
+│   ├── prime.css                  # 18:00-23:00
+│   ├── xmastheme1.mp3
+│   └── xmastheme2.mp3
+├── morning.css                    # mornings, unless a date above has its own CSS
+└── theme.mp3                      # every other day
+```
+
+With this folder, the station plays `December 25.mp3` with `December 25.css` on Christmas Day, one of the two `xmastheme` tracks for the rest of December, and `theme.mp3` the rest of the year.
+
+Files are picked when the schedule is built, so changes to the folder show up in newly built schedules.
 
 ## Text Layout and Timing
 

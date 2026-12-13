@@ -25,7 +25,7 @@ For the full details, see the [Series in Sequence](/docs/guides/series-in-sequen
 
 ## Random Marathon Events
 
-Marathons randomly replace a time slot with multiple consecutive episodes of the same show. They add variety and surprise to your schedule.
+Marathons randomly replace a time slot with several plays of the same show back to back. They add variety and surprise to your schedule.
 
 ### Basic Marathon
 
@@ -41,9 +41,9 @@ Marathons randomly replace a time slot with multiple consecutive episodes of the
 }
 ```
 
-`chance` is the probability (0.0 to 1.0) that a marathon happens on any given day. `count` is how many consecutive hours it takes over.
+`chance` is the probability (0.0 to 1.0) that a marathon happens on any given day. `count` is the number of plays: the slot continues for that many items back to back. How long that takes depends on what plays. 30-minute shows with `"count": 5` run 2.5 hours, and 2-hour movies with `"count": 5` run 10 hours.
 
-In this example, there's a 20% chance (about 1 in 5 Fridays) of a 4-hour Twilight Zone marathon from 8 PM to midnight. When it triggers, whatever was scheduled in hours 21, 22, and 23 gets replaced. On normal Fridays, just one random episode plays at 8 PM as usual.
+In this example, there's a 20% chance (about 1 in 5 Fridays) of a Twilight Zone marathon. Each 30-minute episode is one play, so 4 plays run from 8 PM to 10 PM, and whatever was scheduled in hour 21 gets replaced. On normal Fridays, the 8 PM slot plays as usual.
 
 ### Marathons with Sequences
 
@@ -62,9 +62,34 @@ Combine marathons with sequences to play marathon episodes in order:
 }
 ```
 
-About 1 in 7 Saturdays, a 6-hour X-Files marathon plays from noon to 6 PM with episodes in sequential order. See the [Series in Sequence](/docs/guides/series-in-sequence/) guide for more on how sequences work.
+About 1 in 7 Saturdays, an X-Files marathon plays with episodes in sequential order. With hour-long episodes, 6 plays run from noon to 6 PM. See the [Series in Sequence](/docs/guides/series-in-sequence/) guide for more on how sequences work.
 
 Set `"chance": 1.0` to make a marathon always happen. This is useful for holiday programming or special event days.
+
+### Repeat Marathons
+
+A standard marathon picks a new title for each play. A repeat marathon picks one title and plays it every time. Set `"type": "repeat"` to turn it on:
+
+```json
+"sunday": {
+  "0": {
+    "tags": "movies",
+    "marathon": {
+      "chance": 1.0,
+      "count": 12,
+      "type": "repeat"
+    }
+  }
+}
+```
+
+Every Sunday, this picks one random movie and plays it 12 times in a row. With 2-hour movies, that fills the whole day, so viewers can drop in on the same movie any time.
+
+`type` is either `standard` (the default, used when `type` is left out) or `repeat`. A few details:
+
+- **Sequences:** a repeat marathon on a sequence slot plays the next episode `count` times. The sequence moves forward by one episode, not by `count`.
+- **Short content:** when items are short enough that two share a half hour, both are the same title.
+- **Clip shows:** a clip show is made of many clips, so there's no single title to repeat. It runs as a standard marathon.
 
 ### Seasonal Marathons
 
@@ -100,12 +125,14 @@ See [Scheduling Hints](/docs/guides/scheduling-hints/) for the full details on e
 
 ### Planning Around Marathons
 
-Marathons override whatever is scheduled in the following hours. If you have a marathon with `"count": 6` starting at hour 8, it replaces hours 8 through 13. Hour 14 and beyond are unaffected.
+Marathons override whatever is scheduled until their plays run out. A marathon runs for `count` times the length of what plays: `"count": 6` with hour-long episodes starting at hour 8 replaces hours 8 through 13, but with 30-minute episodes it ends at 11 AM. When the plays run out, the schedule picks up from whatever slot covers that time, even if that's partway through an hour.
+
+Schedules are built in chunks, such as a day at a time. A marathon that's still running when a chunk ends gets cut off there, and the next chunk starts from the regular schedule. To fill a whole day, start the marathon at hour 0.
 
 Some rules of thumb:
 
-- **Low chance, long count** for rare events: `{"chance": 0.05, "count": 12}` creates a rare all-day marathon
-- **Higher chance, short count** for frequent variety: `{"chance": 0.3, "count": 3}` creates frequent 3-hour events
+- **Low chance, long count** for rare events: `{"chance": 0.05, "count": 12}` creates a rare all-day marathon of 2-hour movies, or a 6-hour block of 30-minute shows
+- **Higher chance, short count** for frequent variety: `{"chance": 0.3, "count": 3}` creates frequent short events
 - Weekends are a natural fit for marathons since viewers are more likely to tune in for extended periods
 
 ## Per-Slot Customization
@@ -869,9 +896,9 @@ Here's a full configuration that pulls together marathons, slot overrides, per-s
 
 **Weekdays (Mon-Thu):** News at 6 AM with centered commercials, sequential sitcoms at 9 AM, movies at noon with tight 5-minute timing, kids block at 4 PM, X-Files daily (older episodes) at 5 PM, primetime drama in sequence at 8 and 9 PM, and Adult Swim with custom bumps at 10 and 11 PM.
 
-**Friday:** Same mornings, but primetime switches to comedy at 8 PM, Sci-Fi Friday in sequence at 9 and 10 PM, and horror movies at 11 PM with a 30% chance of a 5-hour marathon.
+**Friday:** Same mornings, but primetime switches to comedy at 8 PM, Sci-Fi Friday in sequence at 9 and 10 PM, and horror movies at 11 PM with a 30% chance of a 5-movie marathon.
 
-**Weekends:** Saturday cartoons at 8 AM with a 25% chance of a 6-hour marathon, movies in the afternoon and evening, and X-Files (newer episodes) at 9 PM with a 15% chance of a 4-hour marathon.
+**Weekends:** Saturday cartoons at 8 AM with a 25% chance of a 6-play marathon, movies in the afternoon and evening, and X-Files (newer episodes) at 9 PM with a 15% chance of a 4-episode marathon.
 
 ## Tips for Complex Configurations
 

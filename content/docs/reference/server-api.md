@@ -687,7 +687,6 @@ The server does not send CORS headers, so browsers block calls from pages served
 ### Build-Time Enhancements
 
 - **Sequence Builder**: `/build/sequences/{network_name}`
-- **Breakpoint Manager**: `/build/breakpoints/{network_name}`
 - **Bulk Operations**: Multi-station management tools
 
 ### Play-Time Features

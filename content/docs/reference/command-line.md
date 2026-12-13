@@ -103,41 +103,58 @@ python3 station_42.py --rebuild_sequences WarpTV
 
 ## Chapter Markers for Commercial Breaks
 
-FieldStation42 can use **chapter markers** embedded in your video files to find the best spots for commercials. When available, chapter markers are used to intelligently place commercial breaks at scene transitions instead of at arbitrary times or at the end of content.
+FieldStation42 can use **chapter markers** embedded in your video files to decide where commercials go. When a file has chapter markers, breaks land at chapter boundaries (usually scene transitions) instead of being spaced evenly through the show.
+
+Tip: Content archived from DVD often already has chapter markers. To add or edit them yourself, try [chapter-marker-thingy](https://github.com/shane-mason/chapter-marker-thingy).
 
 ### Scanning for Chapter Markers
 
-To scan for chapter markers during catalog rebuild:
+Chapter markers are scanned automatically when you rebuild a catalog:
 
 ```bash
-python3 station_42.py --rebuild_catalog --scan_chapters
+python3 station_42.py --rebuild_catalog
 ```
 
-Or scan chapters for specific stations:
+Each file is scanned once and the result is cached. If you later add or change the chapter markers in a file, the next catalog rebuild notices the file has changed and scans it again.
+
+To rebuild without scanning for chapters:
 
 ```bash
-python3 station_42.py --rebuild_catalog WarpTV MovieTV --scan_chapters
+python3 station_42.py --rebuild_catalog --skip_chapter_scan
 ```
 
-Tip: Chapter markers are often present in content archived from DVD and can be edited by many software programs.
+To scan a single folder without rebuilding (the files must already be in a catalog):
+
+```bash
+python3 station_42.py --chapter_detect_dir catalog/my_shows
+```
 
 ### How Chapter Markers Work
 
-- Chapter markers are detected using ffprobe and stored in `runtime/fs42_fluid.db`
-- During schedule building, the system checks for cached chapter markers
-- If chapter markers exist, commercials are inserted at those break points
-- If no chapter markers exist, commercials are placed at the end of content
-- Chapter data persists between runs for fast schedule building
+- Chapter markers are read with ffprobe and cached in the FieldStation42 database (`runtime/fs42_fluid.db` by default)
+- Files shorter than 5 minutes are not scanned
+- Chapters are only used when `break_strategy` is `"standard"`; `"end"` and `"center"` ignore them
+- The number of breaks comes from `break_duration`; if a file has more chapters than needed, breaks are spread across the available chapters
+- Files without chapter markers use the station's normal `break_strategy`
 
 ### Clearing Cached Chapter Markers
 
-To rescan chapter markers for all videos, clear the cache:
+You shouldn't normally need this, since changed files are re-scanned automatically. To force a fresh scan of every file, run these as two separate commands:
 
 ```bash
 python3 station_42.py --reset_chapters
+python3 station_42.py --rebuild_catalog
 ```
 
-Then rebuild catalogs with `--scan_chapters` to regenerate the cache.
+`--reset_chapters` exits after clearing the cache, so any other options given with it are ignored.
+
+### Legacy Black-Frame Break Detection
+
+Older versions could scan for black frames with `-b`/`--break_detect_dir` to guess where breaks should go. This is deprecated, and `-b` now only prints a notice. Break points from earlier scans are still used for files that have no chapter markers, and are discarded automatically if the file changes. To clear them all:
+
+```bash
+python3 station_42.py --reset_breaks
+```
 
 ---
 
