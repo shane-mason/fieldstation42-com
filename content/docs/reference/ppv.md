@@ -26,6 +26,34 @@ Drop your movie files in `catalog/ppv/`. Supported: `.mp4`, `.avi`, `.mkv`, `.mo
 
 For TMDB matching, put the year in the filename: `The Matrix (1999).mp4`
 
+### Categories (optional)
+
+Subfolders of `content_dir` become categories, one level deep:
+
+```
+catalog/ppv/
+  The Matrix (1999).mp4
+  Gladiator (2000).mp4
+  action/
+    Batman Begins (2005).mp4
+    Collateral (2004).mp4
+  comedy/
+    Office Space (1999).mp4
+    Zoolander (2001).mp4
+```
+
+The movies in the top folder come first. Navigating past either end of them lands on a card for each category, showing its name and how many titles it holds. Keep going and you wrap back around to the movies. Press confirm on a category card to browse it.
+
+Inside a category, you page through its movies with a **Back** card where the list wraps around. Press confirm on Back to return to the top level, landing on the category you just left.
+
+- Category cards use the folder name as written, so name your folders the way you want them displayed.
+- Folders with no videos in them are skipped, and folders nested deeper than one level are ignored.
+- Posters and NFO files sit next to the videos inside each subfolder, the same as at the top level.
+- If the top folder has no movies of its own, PPV opens straight onto the category cards.
+- With no subfolders, PPV is a single flat list as before.
+
+The slideshow timer only cycles through movies and skips the category and Back cards. The one exception is a top folder with no movies, where it steps through the category cards.
+
 ### TMDB Setup (optional)
 
 Get a free API key at https://www.themoviedb.org/signup (Settings -> API -> Request an API Key)
@@ -47,7 +75,7 @@ For testing, you can access at `http://localhost:4242/static/ppv/ppv.html?channe
 PPV does not read the keyboard directly. Keys reach it through the FieldStation42 server, sent by the [remote controller](/docs/guides/remote-control/#web-channel-navigation) or the nav pad on the [web remote](/docs/reference/web-remote/).
 
 - **Navigation Up / Navigation Down** (`Page Up` / `Page Down` by default) - Navigate movies
-- **Confirm** (`Enter` by default) - Play selected movie
+- **Confirm** (`Enter` by default) - Play selected movie, open the selected [category](#categories-optional), or go back from a category
 
 The slideshow advances on its own every 10 seconds by default, and navigating restarts the timer.
 
@@ -136,8 +164,9 @@ Loops at 30% volume, stops when you play a video.
 
 ## API Endpoints
 
-- `GET /ppv/{channel_number}` - list videos with metadata
-- `GET /ppv/image/{channel_number}/{filename}` - serve poster images
+- `GET /ppv/{channel_number}` - list the top-level videos with metadata, plus a `categories` list of subfolders (`name`, `content_count`)
+- `GET /ppv/{channel_number}?category={name}` - list the videos in one category
+- `GET /ppv/image/{channel_number}/{filename}` - serve poster images; add `?category={name}` for a poster inside a category
 - `POST /ppv/{channel_number}/play_file` - send play command to player queue
 
 Example play request:
@@ -151,6 +180,8 @@ Example play request:
 ## Troubleshooting
 
 **Movies not showing?** Check file extensions, verify `content_dir` path, check server logs.
+
+**Category missing?** It needs at least one video file directly inside it. Folders nested deeper than one level aren't shown.
 
 **TMDB not working?** Verify API key in `confs/main_config.json`, include year in filenames. Rate limit is 40 req/10s.
 

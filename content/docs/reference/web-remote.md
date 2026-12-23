@@ -54,7 +54,7 @@ The `NAV` button, on the same row as `0`, swaps the number pad for a navigation 
 - `▲` - up a channel in the guide, next title in PPV (Page Up)
 - `▼` - down a channel in the guide, previous title in PPV (Page Down)
 - `◀` / `▶` - previous / next show in the guide (NavLeft / NavRight). PPV ignores them.
-- `OK` - tune to the highlighted channel in the guide, play the selected title in PPV (Enter)
+- `OK` - tune to the highlighted channel in the guide, play the selected title or open the selected category in PPV (Enter)
 
 A few things to keep in mind:
 

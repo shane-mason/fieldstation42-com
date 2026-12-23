@@ -319,7 +319,7 @@ Executable channels run an arbitrary command instead of playing video, so a "sta
 | `executable_command` | string | **Required.** Command to run when the channel is tuned to. Parsed with shell-style quoting and run directly, not through a shell (no pipes, redirects, or env expansion). |
 | `executable_shutdown` | string | Optional command to run instead of terminating `executable_command` when the channel is switched away from. Use this for apps (like Flatpak-installed programs) that spawn child processes which don't get cleanly reaped by a plain terminate signal. |
 
-When the channel is tuned to, FieldStation42 stops the normal player and launches `executable_command`. It watches for a channel-change or exit command from the remote/web UI: if `executable_shutdown` is set, that command runs to close things out; otherwise the launched process is terminated directly. If the launched program exits on its own, playback falls back to normal channel behavior.
+When the channel is tuned to, FieldStation42 stops the normal player and launches `executable_command`. It watches for a channel-change or exit command from the remote/web UI: if `executable_shutdown` is set, that command runs to close things out; otherwise the launched process is terminated directly. If the launched program exits on its own, FieldStation42 stays on the channel and waits. The next channel change works as usual, and nothing is relaunched. Navigation keys from the remote are passed to the app and don't interrupt it.
 
 Executable networks don't need a schedule or catalog - just the command properties above.
 

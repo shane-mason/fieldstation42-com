@@ -488,8 +488,8 @@ curl -X POST http://localhost:4242/player/break-in \
 |----------|-------------|
 | `POST /player/web/key/{key}` | Send `PageUp`, `PageDown`, `NavLeft`, `NavRight` or `Enter` to the web or PPV channel that's playing. See [Remote Control](/docs/guides/remote-control/) |
 | `POST /ppv/{channel_number}/key/{key}` | Deprecated - use `/player/web/key/{key}` |
-| `GET /ppv/{channel_number}` | List a PPV channel's videos with metadata |
-| `GET /ppv/image/{channel_number}/{filename}` | Serve a PPV poster image |
+| `GET /ppv/{channel_number}` | List a PPV channel's videos with metadata, plus its categories. Add `?category={name}` to list one category's videos |
+| `GET /ppv/image/{channel_number}/{filename}` | Serve a PPV poster image. Add `?category={name}` for a poster inside a category |
 | `POST /ppv/{channel_number}/play_file` | Play a PPV video |
 
 See [Pay-Per-View](/docs/reference/ppv/) for the PPV endpoints in detail.

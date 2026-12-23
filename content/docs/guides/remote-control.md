@@ -10,7 +10,39 @@ FieldStation42 can be controlled with any IR remote using a Flirc USB receiver, 
 
 ### 1. Get and Program Flirc
 
-Pick up a [Flirc USB receiver](https://flirc.tv/) and install the Flirc software on your computer. Use the Flirc GUI to program your remote buttons to the following keyboard keys:
+Pick up a [Flirc USB receiver](https://flirc.tv/) and install the Flirc software on your computer. Then use the Flirc GUI to program your remote buttons with one of the two layouts below.
+
+#### Standard Layout (recommended for new setups)
+
+The standard layout maps your remote like a normal TV remote. The direction pad and OK use the arrow keys and `Enter`, so they work in the interactive guide and PPV and also inside apps on [executable channels](#executable-channels), such as VacuumTube.
+
+| Remote Button | Map to Key |
+|---------------|------------|
+| Numbers 0-9 | `0` through `9` |
+| Home / Guide | `Home` |
+| Navigate Up / Down / Left / Right | `Up Arrow` / `Down Arrow` / `Left Arrow` / `Right Arrow` |
+| Select / OK | `Enter` |
+| Back | `Esc` or `Backspace` (passed to apps, ignored by FieldStation42) |
+| Channel Up / Down | `Page Up` / `Page Down` |
+| Volume Up / Down | Media keys `Volume Up` / `Volume Down` |
+| Mute | Media key `Mute` |
+| Last Channel | `F1` |
+| Subtitles On/Off | `v` |
+| Subtitle Track | `j` |
+| Audio Track | `a` |
+| Power / Stop | `End` |
+
+Then turn the layout on by copying its [settings file](#the-settings-file) into place. From your FieldStation42 folder:
+
+```bash
+cp docs/examples/remote_controller_standard.json runtime/remote_controller.json
+```
+
+If you already have a `runtime/remote_controller.json`, copy the `key_mappings` block into it instead of replacing the file.
+
+#### Classic Layout
+
+The classic layout is the original FieldStation42 mapping and the default when there is no settings file. If your remote is already programmed this way, you don't need to change anything.
 
 | Remote Button | Map to Key |
 |---------------|------------|
@@ -31,6 +63,8 @@ Pick up a [Flirc USB receiver](https://flirc.tv/) and install the Flirc software
 | Subtitle Track | `j` |
 | Audio Track | `a` |
 | Power / Stop | `End` |
+
+With the classic layout, apps on executable channels also see the arrow keys, so pressing up or down inside an app changes the channel as well.
 
 Then plug the Flirc receiver into your Raspberry Pi.
 
@@ -56,26 +90,26 @@ Using `sudo python3` instead will use the system Python and won't have access to
 
 ## Remote Functions Reference
 
-| Function | Default Key | Description |
-|----------|-------------|-------------|
-| Numbers 0-9 | `0-9` | Channel selection |
-| Show Guide | `Home` | Display program guide |
-| Volume Up | `Right Arrow` | Increase volume by 2% |
-| Volume Down | `Left Arrow` | Decrease volume by 2% |
-| Mute | `m` | Mute or unmute volume |
-| Channel Up | `Up Arrow` | Next channel |
-| Channel Down | `Down Arrow` | Previous channel |
-| Navigation Up | `Page Up` | Move up in the [interactive guide](/docs/guides/guide-channels/#interactive-guide), next item in [PPV](/docs/reference/ppv/) |
-| Navigation Down | `Page Down` | Move down in the interactive guide, previous item in PPV |
-| Navigation Left | `[` | Move left in the interactive guide |
-| Navigation Right | `]` | Move right in the interactive guide |
-| Confirm | `Enter` | Tune to the highlighted channel in the interactive guide, play the selected title in PPV |
-| Last Channel | `Backspace` | Jump back to the previously watched channel |
-| Toggle Subtitles | `v` | Show or hide subtitles |
-| Cycle Subtitles | `j` | Step through the available subtitle tracks |
-| Cycle Audio | `a` | Step through the available audio tracks |
-| Power/Stop | `End` | Toggle the FieldStation42 services on and off |
-| Exit | `Esc` | Exit remote controller |
+| Function | Classic Key | Standard Key | Description |
+|----------|-------------|--------------|-------------|
+| Numbers 0-9 | `0-9` | `0-9` | Channel selection |
+| Show Guide | `Home` | `Home` | Display program guide |
+| Volume Up | `Right Arrow` | `Volume Up` | Increase volume by 2% |
+| Volume Down | `Left Arrow` | `Volume Down` | Decrease volume by 2% |
+| Mute | `m` | `Mute` | Mute or unmute volume |
+| Channel Up | `Up Arrow` | `Page Up` | Next channel |
+| Channel Down | `Down Arrow` | `Page Down` | Previous channel |
+| Navigation Up | `Page Up` | `Up Arrow` | Move up in the [interactive guide](/docs/guides/guide-channels/#interactive-guide), next item in [PPV](/docs/reference/ppv/) |
+| Navigation Down | `Page Down` | `Down Arrow` | Move down in the interactive guide, previous item in PPV |
+| Navigation Left | `[` | `Left Arrow` | Move left in the interactive guide |
+| Navigation Right | `]` | `Right Arrow` | Move right in the interactive guide |
+| Confirm | `Enter` | `Enter` | Tune to the highlighted channel in the interactive guide, play the selected title or open the selected category in PPV |
+| Last Channel | `Backspace` | `F1` | Jump back to the previously watched channel |
+| Toggle Subtitles | `v` | `v` | Show or hide subtitles |
+| Cycle Subtitles | `j` | `j` | Step through the available subtitle tracks |
+| Cycle Audio | `a` | `a` | Step through the available audio tracks |
+| Power/Stop | `End` | `End` | Toggle the FieldStation42 services on and off |
+| Exit | `Esc` | (off) | Exit remote controller |
 
 ### Channel Selection
 
@@ -89,11 +123,19 @@ If the station you are on has [parental controls](/docs/reference/main-config/#p
 
 The navigation and confirm keys control web channels: the [interactive guide](/docs/guides/guide-channels/#interactive-guide) and [PPV](/docs/reference/ppv/). The remote controller sends them through the FieldStation42 server to the web page on screen, so they work the same way as the nav pad on the [web remote](/docs/reference/web-remote/). On ordinary channels they do nothing.
 
-The arrow keys are already taken by volume and channel changes, so moving left and right uses `[` and `]` by default. On a remote with a direction pad and separate channel and volume buttons, program the direction pad onto the navigation keys in Flirc - up and down as `Page Up` and `Page Down`, left and right as `[` and `]`, and OK as `Enter` - and keep the channel and volume buttons on the arrow keys.
+In the [classic layout](#classic-layout) the arrow keys are taken by volume and channel changes, so navigation uses `Page Up`, `Page Down`, `[` and `]`. The [standard layout](#standard-layout-recommended-for-new-setups) puts navigation on the arrow keys and moves channel and volume to `Page Up`, `Page Down` and the media keys.
 
 External scripts can send the same keys with `POST /player/web/key/{key}`, where `{key}` is `PageUp`, `PageDown`, `NavLeft`, `NavRight` or `Enter`. The older `POST /ppv/{channel}/key/{key}` still works but is deprecated.
 
 `Enter` does two jobs. While you are typing a channel number, it tunes to that channel straight away instead of waiting. Otherwise it is sent to the web channel as confirm.
+
+### Executable Channels
+
+On an [executable channel](/docs/reference/station-config/#executable-network-properties), the app on screen gets your remote's key presses directly, and FieldStation42 ignores the navigation and confirm keys while it is running. Channel, volume, guide, last channel and power still work as usual, so you can always leave the app.
+
+With the [standard layout](#standard-layout-recommended-for-new-setups) the app can use the direction pad, OK and Back. With the classic layout, the arrow keys change the channel and volume as well as moving around the app.
+
+This needs the remote controller to share the device with the app. With `-d all` it takes exclusive control of every device, so apps get no key presses at all - see [Listening to All Devices](#listening-to-all-devices).
 
 ### Subtitles and Audio Tracks
 
@@ -182,6 +224,8 @@ These are the function names and the defaults you are overriding:
 ```
 
 The number keys are always handled as channel entry and are not part of `key_mappings`.
+
+To turn a function off, set it to `null`. The standard layout does this for `exit`, so `Esc` can be used as Back in apps without closing the remote controller. Its settings file, `docs/examples/remote_controller_standard.json`, lists every function and is a good starting point for your own layout.
 
 Editing `DEFAULT_KEY_MAPPINGS` at the top of `remote_controller.py` still works, but the settings file is the better place - it survives updates to the code.
 
@@ -284,7 +328,7 @@ python3 fs42/pi/remote_controller.py -d all
 
 Devices plugged in after the remote controller starts are picked up automatically, and devices that are unplugged are dropped. Devices the remote controller does not have permission to open are skipped.
 
-In this mode the remote controller takes exclusive control of each device it listens to, so other programs, including the desktop and console, will not see key presses from those devices while it is running.
+In this mode the remote controller takes exclusive control of each device it listens to, so other programs, including the desktop and console, will not see key presses from those devices while it is running. That includes apps on [executable channels](#executable-channels), so don't use `-d all` if you want to control those apps with your remote.
 
 If you run the remote controller as a [service](/docs/guides/autostart/), set the device through the `FS42_INPUT_DEVICE` environment variable. Run:
 

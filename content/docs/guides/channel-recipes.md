@@ -345,6 +345,8 @@ Create a config file like `confs/ppv_movies.json`:
 
 Drop your movie files directly into `catalog/ppv/` (or whatever `content_dir` you set). Supported formats: `.mp4`, `.avi`, `.mkv`, `.mov`, `.wmv`, `.flv`, `.webm`, `.m4v`.
 
+To group movies, put them in subfolders such as `catalog/ppv/action/`. Each subfolder becomes a category viewers can open from the PPV screen. See [Categories](/docs/reference/ppv/#categories-optional).
+
 Note: Update `channel=42` to match `channel_number` woulsince the web channel javascript components needs that passed in.
 
 ### Movie Metadata
